@@ -536,7 +536,10 @@ Scope {
     title: "Select a profile picture"
     filterLabel: "Image files"
     filters: imageSuffixes
-    onAccepted: path => faceCopy.copy(path)
+    onAccepted: path => {
+      Config.set("dashboard.profileImage", "")
+      faceCopy.copy(path)
+    }
   }
 
   // A file for a Settings page (Settings.fileRequested). The drawer gives way

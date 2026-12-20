@@ -45,7 +45,7 @@ var values = {
     scroll: { workspaces: true, volume: true, brightness: true }
   },
   dashboard: {
-    enabled: true, showOnHover: true, clockSeconds: false, mediaGif: true, lyrics: true, visualiser: true,
+    enabled: true, showOnHover: true, clockSeconds: false, profileImage: "", windowManagerLabel: "Hyprland...", mediaGif: true, lyrics: true, visualiser: true,
     tabs: { dashboard: true, media: true, performance: true, weather: true, agents: true },
     performance: { showCpu: true, showGpu: true, showMemory: true, showStorage: true, showNetwork: true, showBattery: true }
   },

@@ -273,34 +273,6 @@ Item {
       Calendar { id: cal; anchors.fill: parent; anchors.margins: Tk.padding.large }
     }
 
-    // Resources
-    Card {
-      Layout.row: 1; Layout.column: 4
-      Layout.preferredWidth: resCol.implicitWidth + Tk.padding.large * 2
-      Layout.fillHeight: true
-      radius: Tk.rounding.large
-      ColumnLayout {
-        id: resCol
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top; anchors.bottom: parent.bottom
-        anchors.margins: Tk.padding.large
-        spacing: Tk.spacing.medium
-        Resource { icon: "memory"; value: Sys.cpu }
-        Resource { icon: "memory_alt"; value: Sys.mem; fgColour: Colours.m3tertiary }
-        Resource { icon: "hard_disk"; value: Sys.disk; fgColour: Colours.m3secondary }
-      }
-    }
-  }
-
-  component Resource: CircularProgress {
-    // Callers animate the value (Caelestia Resources.qml); the media arc does not.
-    Behavior on clampedVal { Anim {} }
-    property string icon
-    Layout.fillHeight: true
-    implicitSize: height
-    implicitWidth: height
-    strokeWidth: Tk.sizes.resourceProgressThickness
-    MIcon { anchors.centerIn: parent; text: parent.icon; size: Tk.iconSize.large; color: parent.fgColour }
   }
 
   // User card: logo gem, pill profile picture, uptime clamshell, WM bubble.
@@ -349,7 +321,10 @@ Item {
         Image {
           id: pfp
           anchors.fill: parent
-          source: "file://" + Quickshell.env("HOME") + "/.face"
+          source: {
+            const configured = Config.o.dashboard.profileImage
+            return "file://" + (configured || Quickshell.env("HOME") + "/.face")
+          }
           fillMode: Image.PreserveAspectCrop
           sourceSize.width: Tk.px(256); sourceSize.height: Tk.px(256)
           cache: false
@@ -431,7 +406,7 @@ Item {
         anchors.centerIn: parent
         spacing: Tk.spacing.extraSmall
         MIcon { anchors.verticalCenter: parent.verticalCenter; text: "select_window"; size: Tk.body.small; color: Colours.m3onSecondaryContainer }
-        MText { anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: Math.round(font.pointSize * 0.1); text: "Hyprland..."; color: Colours.m3onSecondaryContainer; axes: ({ "ROND": 25, "slnt": -4 }) }
+        MText { anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: Math.round(font.pointSize * 0.1); text: Config.o.dashboard.windowManagerLabel; color: Colours.m3onSecondaryContainer; axes: ({ "ROND": 25, "slnt": -4 }) }
       }
     }
   }

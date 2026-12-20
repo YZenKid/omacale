@@ -226,6 +226,8 @@ QtObject {
         property bool enabled: true
         property bool showOnHover: true
         property bool clockSeconds: false
+        property string profileImage: ""
+        property string windowManagerLabel: "Hyprland..."
         property bool mediaGif: true
         property bool lyrics: true
         property bool visualiser: true
