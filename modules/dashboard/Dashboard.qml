@@ -267,7 +267,7 @@ Item {
 
     // Calendar
     Card {
-      Layout.row: 1; Layout.column: 1; Layout.columnSpan: 3
+      Layout.row: 1; Layout.column: 1; Layout.columnSpan: 4
       Layout.fillWidth: true
       Layout.preferredHeight: cal.implicitHeight + Tk.padding.large * 2
       Calendar { id: cal; anchors.fill: parent; anchors.margins: Tk.padding.large }
