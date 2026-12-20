@@ -114,28 +114,28 @@ Item {
   ColumnLayout {
     id: content
     width: root.width
-    spacing: Tk.spacing.medium
+    spacing: Tk.spacing.small
 
     GlassCard {
       Layout.fillWidth: true
-      implicitHeight: heroRow.implicitHeight + Tk.padding.large * 2
+      implicitHeight: heroRow.implicitHeight + Tk.padding.medium * 2
       radius: Tk.rounding.extraLarge
       fill: Colours.m3surfaceContainer
 
       RowLayout {
         id: heroRow
         anchors.fill: parent
-        anchors.margins: Tk.padding.large
-        spacing: Tk.spacing.medium
+        anchors.margins: Tk.padding.medium
+        spacing: Tk.spacing.small
 
         MShape {
-          implicitSize: Tk.px(54)
+          implicitSize: Tk.px(44)
           shape: "cookie4"
           color: Colours.m3primaryContainer
           MIcon {
             anchors.centerIn: parent
             text: "smart_toy"
-            size: Tk.iconSize.large
+            size: Tk.iconSize.medium
             fill: 1
             color: Colours.m3onPrimaryContainer
           }
@@ -146,13 +146,13 @@ Item {
           spacing: Tk.spacing.extraSmall
           MText {
             text: "Agents"
-            font.pointSize: Tk.title.large
+            font.pointSize: Tk.title.medium
             weight: Font.Medium
           }
           MText {
             text: root.topModel ? "MOSTLY " + root.topModel : root.providers.length + " AGENTS TRACKED"
             color: Colours.m3onSurfaceVariant
-            font.pointSize: Tk.label.medium
+            font.pointSize: Tk.label.small
             font.capitalization: Font.AllUppercase
             font.letterSpacing: Tk.px(1)
           }
@@ -173,9 +173,11 @@ Item {
       }
     }
 
-    ColumnLayout {
+    GridLayout {
       Layout.fillWidth: true
-      spacing: Tk.spacing.small
+      columns: 2
+      rowSpacing: Tk.spacing.small
+      columnSpacing: Tk.spacing.small
       visible: root.sourceReady && root.visibleProviders.length > 0
 
       Repeater {
@@ -184,6 +186,7 @@ Item {
         GlassCard {
           required property var modelData
           Layout.fillWidth: true
+          Layout.minimumWidth: 0
           implicitHeight: providerColumn.implicitHeight + Tk.padding.medium * 2
           radius: Tk.rounding.large
           fill: Colours.m3surfaceContainer
@@ -222,13 +225,14 @@ Item {
                 spacing: 0
                 MText {
                   text: modelData.providerName
-                  font.pointSize: Tk.title.small
+                  font.pointSize: Tk.body.medium
                   weight: Font.Medium
                 }
                 MText {
                   text: root.providerSubtitle(modelData)
                   color: Colours.m3onSurfaceVariant
                   elide: Text.ElideRight
+                  Layout.fillWidth: true
                 }
               }
 
@@ -236,7 +240,7 @@ Item {
                 visible: modelData.limits && modelData.limits.length > 0
                 text: Math.round(root.providerMeter(modelData) * 100) + "%"
                 color: root.providerMeter(modelData) >= 0.8 ? Colours.m3error : Colours.m3primary
-                font.pointSize: Tk.title.small
+                font.pointSize: Tk.body.medium
                 weight: Font.Medium
               }
             }
