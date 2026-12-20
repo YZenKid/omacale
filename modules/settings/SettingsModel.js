@@ -30,6 +30,32 @@ var LIQUID_ON = { key: "liquid.enabled", value: true }
 var LIQUID_CUSTOM = [LIQUID_ON, { key: "liquid.preset", value: "custom" }]
 var GLASS_ON = { key: "glass.enabled", value: true }
 
+var WORKSPACES_ROWS = [
+  { type: "toggle", key: "bar.workspaces.enabled", label: "Show workspaces", subtext: "Show workspace indicators in the taskbar" },
+  { type: "select", key: "bar.workspaces.visibility", label: "Workspace list", subtext: "Show a fixed count or only active and occupied workspaces", options: [
+    { value: "fixed", label: "Fixed count", icon: "filter_5" },
+    { value: "occupied", label: "Active + occupied", icon: "apps" }
+  ], when: { key: "bar.workspaces.enabled", value: true } },
+  { type: "stepper", key: "bar.workspaces.shown", label: "Shown", subtext: "Number of workspaces displayed", from: 1, to: 10, step: 1, when: [{ key: "bar.workspaces.enabled", value: true }, { key: "bar.workspaces.visibility", value: "fixed" }] },
+  { type: "select", key: "bar.workspaces.display", label: "Display", subtext: "How each workspace is drawn", options: [
+    { value: "shapes", label: "Shapes", icon: "category" },
+    { value: "numbers", label: "Numbers", icon: "pin" }
+  ], when: { key: "bar.workspaces.enabled", value: true } },
+  { type: "toggle", key: "bar.workspaces.activeIndicator", label: "Active indicator", when: { key: "bar.workspaces.enabled", value: true } },
+  { type: "toggle", key: "bar.workspaces.activeTrail", label: "Active trail", subtext: "The indicator's trailing edge lags behind", when: { key: "bar.workspaces.enabled", value: true } },
+  { type: "toggle", key: "bar.workspaces.occupiedBg", label: "Occupied background", subtext: "Highlight runs of occupied workspaces", when: { key: "bar.workspaces.enabled", value: true } },
+  { type: "toggle", key: "bar.workspaces.showWindows", label: "Show windows", subtext: "Show icons of open windows on each workspace", when: { key: "bar.workspaces.enabled", value: true } },
+  { type: "stepper", key: "bar.workspaces.maxWindowIcons", label: "Max window icons", from: 0, to: 10, step: 1, when: { key: "bar.workspaces.enabled", value: true } },
+  { type: "section", text: "Special workspaces", when: { key: "bar.workspaces.enabled", value: true } },
+  { type: "select", key: "bar.workspaces.specialDisplay", label: "Display", subtext: "How the scratchpad and other special workspaces are drawn while one is open", options: [
+    { value: "icons", label: "Icons", icon: "star" },
+    { value: "star", label: "Star only", icon: "grade" },
+    { value: "letters", label: "Letters", icon: "text_fields" },
+    { value: "shapes", label: "Shapes", icon: "category" }
+  ], when: { key: "bar.workspaces.enabled", value: true } },
+  { type: "toggle", key: "bar.workspaces.specialShowWindows", label: "Show windows", subtext: "Show icons of open windows on each special workspace", when: { key: "bar.workspaces.enabled", value: true } }
+]
+
 // Does a row's `when` hold, `get` reading a setting.
 // A list may reach here as QML's own sequence, which Array.isArray doesn't
 // know, so a single condition is told by its `key`.
@@ -241,6 +267,11 @@ var pages = [
     ]
   },
   {
+    id: "workspaces", label: "Workspaces", icon: "workspaces", category: "shell",
+    description: "Taskbar workspace indicators",
+    rows: WORKSPACES_ROWS
+  },
+  {
     id: "apps", label: "Apps", icon: "apps", category: "shell",
     description: "Default apps, favourites, hidden apps",
     rows: [ { type: "custom", comp: "apps" } ]
@@ -419,34 +450,7 @@ var subpages = {
       { type: "custom", comp: "taskbarApps" }
     ]
   },
-  workspaces: {
-    title: "Workspaces",
-    rows: [
-      { type: "toggle", key: "bar.workspaces.enabled", label: "Show workspaces", subtext: "Show workspace indicators in the taskbar" },
-      { type: "select", key: "bar.workspaces.visibility", label: "Workspace list", subtext: "Show a fixed count or only active and occupied workspaces", options: [
-        { value: "fixed", label: "Fixed count", icon: "filter_5" },
-        { value: "occupied", label: "Active + occupied", icon: "apps" }
-      ], when: { key: "bar.workspaces.enabled", value: true } },
-      { type: "stepper", key: "bar.workspaces.shown", label: "Shown", subtext: "Number of workspaces displayed", from: 1, to: 10, step: 1, when: [{ key: "bar.workspaces.enabled", value: true }, { key: "bar.workspaces.visibility", value: "fixed" }] },
-      { type: "select", key: "bar.workspaces.display", label: "Display", subtext: "How each workspace is drawn", options: [
-        { value: "shapes", label: "Shapes", icon: "category" },
-        { value: "numbers", label: "Numbers", icon: "pin" }
-      ], when: { key: "bar.workspaces.enabled", value: true } },
-      { type: "toggle", key: "bar.workspaces.activeIndicator", label: "Active indicator", when: { key: "bar.workspaces.enabled", value: true } },
-      { type: "toggle", key: "bar.workspaces.activeTrail", label: "Active trail", subtext: "The indicator's trailing edge lags behind", when: { key: "bar.workspaces.enabled", value: true } },
-      { type: "toggle", key: "bar.workspaces.occupiedBg", label: "Occupied background", subtext: "Highlight runs of occupied workspaces", when: { key: "bar.workspaces.enabled", value: true } },
-      { type: "toggle", key: "bar.workspaces.showWindows", label: "Show windows", subtext: "Show icons of open windows on each workspace", when: { key: "bar.workspaces.enabled", value: true } },
-      { type: "stepper", key: "bar.workspaces.maxWindowIcons", label: "Max window icons", from: 0, to: 10, step: 1, when: { key: "bar.workspaces.enabled", value: true } },
-      { type: "section", text: "Special workspaces", when: { key: "bar.workspaces.enabled", value: true } },
-      { type: "select", key: "bar.workspaces.specialDisplay", label: "Display", subtext: "How the scratchpad and other special workspaces are drawn while one is open", options: [
-        { value: "icons", label: "Icons", icon: "star" },
-        { value: "star", label: "Star only", icon: "grade" },
-        { value: "letters", label: "Letters", icon: "text_fields" },
-        { value: "shapes", label: "Shapes", icon: "category" }
-      ], when: { key: "bar.workspaces.enabled", value: true } },
-      { type: "toggle", key: "bar.workspaces.specialShowWindows", label: "Show windows", subtext: "Show icons of open windows on each special workspace", when: { key: "bar.workspaces.enabled", value: true } }
-    ]
-  },
+  workspaces: { title: "Workspaces", rows: WORKSPACES_ROWS },
   overview: {
     title: "Overview",
     rows: [
