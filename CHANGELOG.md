@@ -2,6 +2,12 @@
 
 What changed in each version of Omacale, newest first. Versions are the ones in `manifest.json`. Each version bump adds its own entry in the same commit.
 
+## 0.59.4 - 2026-12-06
+
+### Fixed
+- **OSD handover**: works on Omarchy 4.6, whose stock OSD no longer imports Quickshell.Io and Quickshell.Hyprland; the patch adds the imports it needs instead of refusing the stock file
+- **bar**: follows Omarchy 4.6's contract — per-screen bar sizes and `barSizeFor` for the toast deck and plugin state, `cycleBackground` for the host's bar-background cycle, and `sessionLocked`/`barHidden` for hosted widgets
+
 ## 0.59.3 - 2026-12-02
 
 ### Fixed

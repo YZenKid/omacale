@@ -693,45 +693,96 @@ Item {
   }
 
   // -------------------------------------------------------------- audio
+  // The same header card, device rows and pill buttons as the wireless and
+  // bluetooth popouts, with the default output and input marked by the row's
+  // active state. Selection and volume go through AudioService.
   Component {
     id: audio
     ColumnLayout {
+      id: audioCol
       width: Tk.sizes.audioWidth
-      spacing: Tk.spacing.medium
+      spacing: Tk.spacing.small
       readonly property var sink: Pipewire.defaultAudioSink
+      readonly property var source: Pipewire.defaultAudioSource
       readonly property var nodes: Pipewire.nodes.values.filter(n => n.audio && !n.isStream)
-      function navText(t) { if (t === "m" && sink && sink.audio) sink.audio.muted = !sink.audio.muted }
-      PwObjectTracker { objects: [sink] }
-      component Radio: RowLayout {
-        id: rb
-        property string label
-        property bool checked
-        signal clicked()
-        Layout.fillWidth: true
-        spacing: Tk.spacing.medium
-        Rectangle {
-          width: Tk.px(20); height: Tk.px(20); radius: width / 2
-          color: "transparent"
-          border.width: 2
-          border.color: rb.checked ? Colours.m3primary : Colours.m3onSurfaceVariant
-          Behavior on border.color { CAnim {} }
-          Rectangle { anchors.centerIn: parent; width: Tk.px(8); height: Tk.px(8); radius: width / 2; color: Colours.m3primary; opacity: rb.checked ? 1 : 0; Behavior on opacity { Anim { type: "effects" } } }
-          Item { anchors.fill: parent; anchors.margins: -Tk.padding.small; property real radius: width / 2
-            StateLayer { color: rb.checked ? Colours.m3onSurface : Colours.m3primary; onClicked: rb.clicked() } }
+      // The default comes first, as connected devices do in the Bluetooth
+      // list, so the current choice stays visible without scrolling.
+      readonly property var outputs: nodes.filter(n => n.isSink)
+        .sort((a, b) => a === sink ? -1 : b === sink ? 1 : 0)
+      readonly property var inputs: nodes.filter(n => !n.isSink)
+        .sort((a, b) => a === source ? -1 : b === source ? 1 : 0)
+      function deviceIcon(n, output) {
+        const muted = !!(n && n.audio && n.audio.muted)
+        return output ? (muted ? "volume_off" : "volume_up") : (muted ? "mic_off" : "mic")
+      }
+      function deviceSub(n, current) {
+        if (current) return "Default"
+        if (n && n.audio && n.audio.muted) return "Muted"
+        return n && n.isSink ? "Output" : "Input"
+      }
+      function navText(t) { if (t === "m") AudioService.setMuted(!AudioService.muted) }
+      PwObjectTracker { objects: [sink, source].concat(outputs, inputs).filter(n => n) }
+
+      PopoutHeader {
+        icon: sink && sink.audio && sink.audio.muted ? "no_sound" : "volume_up"
+        title: "Audio"
+        subtitle: audioCol.outputs.length + (audioCol.outputs.length === 1 ? " output, " : " outputs, ")
+          + audioCol.inputs.length + (audioCol.inputs.length === 1 ? " input" : " inputs")
+        active: !!sink
+        hasToggle: false
+      }
+
+      Heading { Layout.leftMargin: Tk.padding.small; text: "Output device" }
+      ConnectionList {
+        maxRows: 3.5
+        placeholderIcon: "volume_off"
+        placeholderText: "No output devices"
+        model: ScriptModel { values: audioCol.outputs.slice(0, 5) }
+        delegate: ConnectionRow {
+          id: outRow
+          required property int index
+          required property var modelData
+          readonly property bool current: Pipewire.defaultAudioSink === modelData
+          width: ListView.view.width
+          first: index === 0
+          last: index === ListView.view.count - 1
+          active: current
+          icon: audioCol.deviceIcon(modelData, true)
+          title: modelData.description || modelData.name
+          subtitle: audioCol.deviceSub(modelData, current)
+          // The row's own tap target, laid over it in the row's rounded shape.
+          StateLayer {
+            parent: outRow
+            onClicked: AudioService.setAudioSink(outRow.modelData)
+          }
         }
-        // A RadioButton: the label selects too, not only the circle.
-        MText { Layout.fillWidth: true; text: rb.label; elide: Text.ElideRight; TapHandler { onTapped: rb.clicked() } }
       }
-      Heading { text: "Output device" }
-      Repeater {
-        model: parent.nodes.filter(n => n.isSink)
-        Radio { required property var modelData; label: modelData.description || modelData.name; checked: Pipewire.defaultAudioSink === modelData; onClicked: Pipewire.preferredDefaultAudioSink = modelData }
+
+      Heading { Layout.leftMargin: Tk.padding.small; text: "Input device" }
+      ConnectionList {
+        maxRows: 3.5
+        placeholderIcon: "mic_off"
+        placeholderText: "No input devices"
+        model: ScriptModel { values: audioCol.inputs.slice(0, 5) }
+        delegate: ConnectionRow {
+          id: inRow
+          required property int index
+          required property var modelData
+          readonly property bool current: Pipewire.defaultAudioSource === modelData
+          width: ListView.view.width
+          first: index === 0
+          last: index === ListView.view.count - 1
+          active: current
+          icon: audioCol.deviceIcon(modelData, false)
+          title: modelData.description || modelData.name
+          subtitle: audioCol.deviceSub(modelData, current)
+          StateLayer {
+            parent: inRow
+            onClicked: AudioService.setAudioSource(inRow.modelData)
+          }
+        }
       }
-      Heading { text: "Input device" }
-      Repeater {
-        model: parent.nodes.filter(n => !n.isSink)
-        Radio { required property var modelData; label: modelData.description || modelData.name; checked: Pipewire.defaultAudioSource === modelData; onClicked: Pipewire.preferredDefaultAudioSource = modelData }
-      }
+
       Heading { text: sink && sink.audio ? (sink.audio.muted ? "Volume (muted)" : "Volume (" + Math.round(sink.audio.volume * 100) + "%)") : "Volume" }
       MSlider {
         Layout.fillWidth: true
@@ -744,8 +795,29 @@ Item {
           onWheel: e => Quickshell.execDetached(["omarchy-audio-output-volume", (e.angleDelta.y > 0 ? "+" : "-") + Config.o.services.volumeStep])
         }
       }
-      // Caelestia pads the audio popout by padding.medium below its layout.
-      WideButton { Layout.bottomMargin: Tk.padding.medium; icon: "settings"; label: "Open settings"; onClicked: { root.host.toggle("settings", "audio"); root.closeRequested() } }
+
+      ButtonRow {
+        Layout.fillWidth: true
+        Layout.topMargin: Tk.spacing.extraSmall
+        Layout.bottomMargin: Tk.padding.medium
+        spacing: Tk.spacing.small
+        IconTextButton {
+          fillWidth: true
+          type: "tonal"
+          shapeMorph: true
+          icon: AudioService.muted ? "volume_off" : "volume_up"
+          text: AudioService.muted ? "Unmute" : "Mute"
+          onClicked: AudioService.setMuted(!AudioService.muted)
+        }
+        IconTextButton {
+          fillWidth: true
+          type: "tonal"
+          shapeMorph: true
+          icon: "settings"
+          text: "Settings"
+          onClicked: { root.host.toggle("settings", "audio"); root.closeRequested() }
+        }
+      }
     }
   }
 

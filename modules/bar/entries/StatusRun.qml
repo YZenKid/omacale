@@ -308,6 +308,10 @@ Rectangle {
             text: Sys.bluetoothIcon(modelData.icon)
             color: Colours.m3secondary
             fill: 1
+            // A connected headset offers the audio popout on hover. The icon
+            // itself stays Caelestia's device indicator.
+            readonly property bool audioShortcut: text === "headphones"
+            readonly property string popout: audioShortcut ? "audio" : ""
             SequentialAnimation on opacity {
               running: modelData.state !== BluetoothDeviceState.Connected
               alwaysRunToEnd: true
@@ -356,6 +360,11 @@ Rectangle {
         const area = [...it.children].find(k => k instanceof MouseArea)
         if (area) out.push({ item: it, act: () => { bar.scope.barFocus = false; area.clicked(null) } })
       }
+      // A connected headset is its own stop: the same audio popout the
+      // pointer gets on hover, reachable from bar focus too.
+      for (const child of it.children)
+        if (child.audioShortcut)
+          out.push({ item: child, act: () => bar.scope.openPopoutKeys("audio") })
     }
     return out
   }
@@ -363,6 +372,14 @@ Rectangle {
     const p = bar.pointAlong(bar.pointOn(statusCol, a))
     if (!bar.cfg.popouts.statusIcons || !visible || p < -anchorsPad || p > bar.alen(statusCol) + anchorsPad) return null
     for (const c of cells()) {
+      // A device inside the Bluetooth run may carry its own popout: the
+      // headset gets audio, the adapter and the other devices keep bluetooth.
+      for (const child of c.icon.children) {
+        if (!child.popout || !child.visible) continue
+        const cp = bar.pointAlong(child.mapToItem(statusCol, 0, 0))
+        if (p >= cp - 3 && p <= cp + bar.alen(child) + 3)
+          return { name: child.popout, center: bar.centreOf(child) }
+      }
       if (!c.icon.popout) continue
       if (p >= bar.apos(c.cell) - 3 && p <= bar.apos(c.cell) + bar.alen(c.cell) + 3)
         return { name: c.icon.popout, center: bar.centreOf(c.cell) }
@@ -370,14 +387,20 @@ Rectangle {
     return null
   }
   function popoutCenterFor(name) {
-    for (const c of cells())
+    for (const c of cells()) {
       if (c.icon.popout === name) return bar.centreOf(c.cell)
+      for (const child of c.icon.children)
+        if (child.popout === name) return bar.centreOf(child)
+    }
     return undefined
   }
   function statusPopouts() {
     const out = []
-    for (const c of cells())
+    for (const c of cells()) {
       if (c.icon.popout && out.indexOf(c.icon.popout) < 0) out.push(c.icon.popout)
+      for (const child of c.icon.children)
+        if (child.popout && out.indexOf(child.popout) < 0) out.push(child.popout)
+    }
     return out
   }
 }

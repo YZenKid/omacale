@@ -25,6 +25,9 @@ QtObject {
   // laid out in Omarchy's units and scaled up to Omacale's icon size (see
   // Bar.pluginIconScale), so this is the 40px pill measured in those units.
   readonly property int barSize: host ? host.pluginBarSize : Tk.barInner
+  // Omarchy 4.6's widget API publishes host visibility and session lock.
+  readonly property bool barHidden: host ? host.barHidden === true : false
+  readonly property bool sessionLocked: host ? host.sessionLocked === true : false
   readonly property bool transparent: Config.o.appearance.transparency.enabled
   readonly property bool foregroundAnimationEnabled: true
   // Omacale never suppresses the hover reveal; the setter is accepted and ignored.

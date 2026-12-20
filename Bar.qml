@@ -20,6 +20,9 @@ Item {
 
   // Mirrors `omarchy toggle bar` so the frame hides like the stock bar.
   property bool barHidden: false
+  // The host's scoped shell publishes the session lock state to bar plugins;
+  // a hosted widget stops its marquee while the session is locked.
+  readonly property bool sessionLocked: !!(shell && shell.sessionLocked)
 
   // The edge the bar is on, which the host (`shell.bar.position`, read for the
   // plugin bar state and by KeyboardPanel / PopupCard) and every hosted widget
@@ -44,11 +47,25 @@ Item {
   // The bar's breadth in px, for the host (Omarchy's notification service sizes
   // itself around a visible bar with it).
   readonly property int barSize: barHidden ? 0 : Tk.barWidth
+  // Omarchy 4.6 asks for the bar's thickness per screen (toast deck, plugin
+  // bar state). Omacale's strip is Tk.barWidth on every screen and barSize
+  // already becomes 0 when it is hidden; the host drops non-positive sizes.
+  readonly property var screenBarSizes: {
+    var sizes = ({})
+    for (var i = 0; i < Quickshell.screens.length; i++) sizes[Quickshell.screens[i].name] = barSize
+    return sizes
+  }
+  function barSizeFor(screenName) {
+    var size = screenBarSizes[String(screenName || "")]
+    return size > 0 ? size : barSize
+  }
+  // Omarchy 4.6's toggleBarTransparency IPC cycles the host's bar background.
+  function cycleBackground() { Quickshell.execDetached(["omarchy-bar", "background", "cycle"]) }
   // Polled by Sys, which the lock screen shares.
   readonly property bool capsLock: Sys.capsLock
   readonly property bool numLock: Sys.numLock
 
-  readonly property string version: manifest && manifest.version ? manifest.version : "0.59.3"
+  readonly property string version: manifest && manifest.version ? manifest.version : "0.59.4"
 
   signal toggleRequested(string name, string screenName, string arg)
 
