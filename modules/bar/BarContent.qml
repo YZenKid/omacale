@@ -51,7 +51,7 @@ Item {
   // config has arrived: "not known yet" keeps every placed widget (resolve),
   // where an empty list would drop them and build them again a moment later.
   readonly property var widgetIds: host.widgetIds && host.widgetIds.length ? host.widgetIds : null
-  readonly property var layout: BarLayout.resolve({ start: cfg.layout.start, center: cfg.layout.center, end: cfg.layout.end, removed: cfg.layout.removed, drawer: cfg.layout.drawer }, widgetIds)
+  readonly property var layout: BarLayout.resolve({ start: cfg.layout.start, center: cfg.layout.center, end: cfg.layout.end, removed: cfg.layout.removed, drawer: cfg.layout.drawer }, widgetIds, cfg.workspaces.enabled)
   // What each section draws, the chevron's items included (BarLayout.render):
   // the drawer, plus the icons past bar.layout.maxShown.
   // Items hidden with their eye in Settings › Taskbar (bar.layout.hidden: the
@@ -70,6 +70,7 @@ Item {
   function onShow(id) {
     if (BarLayout.isPlugin(id)) return !!widgetIds && widgetIds.indexOf(BarLayout.pluginOf(id)) >= 0
     if (BarLayout.STATUS.indexOf(id) >= 0) return statusOn(id)
+    if (id === "workspaces") return cfg.workspaces.enabled
     // From the data, never from the entries: they are rebuilt from what
     // this decides, and asking one that is being torn down fails.
     if (id === "apps") return cfg.apps.enabled
@@ -317,10 +318,10 @@ Item {
       e.accepted = true
       return
     }
-    // 1..9: that workspace of the group on show.
+    // 1..9: that workspace in the list on show.
     if (e.text >= "1" && e.text <= "9" && e.text.length === 1) {
       const n = Number(e.text)
-      if (root.wsE && n <= root.wsE.shown) root.scope.switchWorkspace(root.wsE.groupOffset + n)
+      if (root.wsE && n <= root.wsE.workspaceIds.length) root.scope.switchWorkspace(root.wsE.workspaceIds[n - 1])
       e.accepted = true
       return
     }

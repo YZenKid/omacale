@@ -112,16 +112,18 @@ function listOf(v) {
 // after its nearest default predecessor there (so an item a later version
 // adds lands where it belongs). widgetIds null means the widget list isn't
 // known yet: every plugin entry is kept rather than lost on the next write.
-function resolve(saved, widgetIds) {
+function resolve(saved, widgetIds, workspaceEnabled) {
   var known = widgetIds !== null && widgetIds !== undefined
   var widgets = listOf(widgetIds)
   var out = { start: [], center: [], end: [], removed: [], drawer: [] }
   var seen = {}
+  if (workspaceEnabled === false) seen.workspaces = true
   for (var s = 0; s < SECTIONS.length; s++) {
     var list = listOf(saved ? saved[SECTIONS[s]] : null)
     for (var i = 0; i < list.length; i++) {
       var id = list[i]
       if (typeof id !== "string" || seen[id]) continue
+      if (workspaceEnabled === false && id === "workspaces") continue
       if (isPlugin(id) ? known && widgets.indexOf(pluginOf(id)) < 0 : !ITEMS.hasOwnProperty(id)) continue
       seen[id] = true
       out[SECTIONS[s]].push(id)
@@ -132,6 +134,7 @@ function resolve(saved, widgetIds) {
   for (var d = 0; d < inDrawer.length; d++) {
     var di = inDrawer[d]
     if (typeof di !== "string" || seen[di] || di === "overflow") continue
+    if (workspaceEnabled === false && di === "workspaces") continue
     if (isPlugin(di) ? known && widgets.indexOf(pluginOf(di)) < 0 : !ITEMS.hasOwnProperty(di)) continue
     seen[di] = true
     out.drawer.push(di)
@@ -141,6 +144,8 @@ function resolve(saved, widgetIds) {
   for (var r = 0; r < gone.length; r++) {
     var g = gone[r]
     if (typeof g !== "string" || seen[g]) continue
+    if (g === "workspaces" && workspaceEnabled === true) continue
+    if (workspaceEnabled === false && g === "workspaces") continue
     if (isPlugin(g) ? known && widgets.indexOf(pluginOf(g)) < 0 : !ITEMS.hasOwnProperty(g)) continue
     seen[g] = true
     out.removed.push(g)
@@ -148,6 +153,7 @@ function resolve(saved, widgetIds) {
   for (var t = 0; t < SECTIONS.length; t++) {
     var sec = SECTIONS[t], order = ORDER[sec]
     for (var j = 0; j < order.length; j++) {
+      if (workspaceEnabled === false && order[j] === "workspaces") continue
       if (seen[order[j]]) continue
       seen[order[j]] = true
       var at = 0

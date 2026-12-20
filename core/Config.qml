@@ -117,6 +117,8 @@ QtObject {
         property string logoIcon: "omarchy"
         property bool power: true
         property JsonObject workspaces: JsonObject {
+          property bool enabled: false
+          property string visibility: "fixed"
           property int shown: 5
           property string display: "shapes"
           property bool activeIndicator: true

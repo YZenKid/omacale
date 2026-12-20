@@ -22,9 +22,27 @@ Rectangle {
   property bool vertical: true
   readonly property var monitor: Hyprland.monitorFor(screen)
   readonly property var cfg: Config.o.bar.workspaces
-  readonly property int shown: Math.max(1, cfg.shown)
+  readonly property int fixedCount: Math.max(1, cfg.shown)
   readonly property int activeId: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : 1
-  readonly property int groupOffset: Math.floor((activeId - 1) / shown) * shown
+  readonly property int groupOffset: Math.floor((activeId - 1) / fixedCount) * fixedCount
+  readonly property var workspaceIds: {
+    if (cfg.visibility !== "occupied") {
+      const ids = []
+      for (let i = 0; i < fixedCount; i++) ids.push(groupOffset + i + 1)
+      return ids
+    }
+    const ids = []
+    const values = Hyprland.workspaces.values
+    for (let i = 0; i < values.length; i++) {
+      const ws = values[i]
+      const id = Number(ws.id)
+      if (id > 0 && ws.toplevels && ws.toplevels.values.length > 0) ids.push(id)
+    }
+    if (activeId > 0 && ids.indexOf(activeId) < 0) ids.push(activeId)
+    ids.sort((a, b) => a - b)
+    return ids.length ? ids : [Math.max(1, activeId)]
+  }
+  readonly property int shown: workspaceIds.length
   readonly property var focusedShapes: ["slanted", "oval", "pill", "triangle", "arrow", "diamond", "pentagon", "gem",
     "verySunny", "sunny", "cookie4", "cookie6", "cookie7", "cookie9", "cookie12", "clover4", "softBurst", "ghostish"]
 
@@ -68,7 +86,7 @@ Rectangle {
   }
   function posFor(index) {
     let p = 0
-    for (let i = 0; i < index; i++) p += lenFor(groupOffset + i + 1) + Tk.spacing.extraSmall
+    for (let i = 0; i < index; i++) p += lenFor(workspaceIds[i]) + Tk.spacing.extraSmall
     return p
   }
   readonly property real bareSize: shown * cellLen + (shown - 1) * Tk.spacing.extraSmall + Tk.padding.extraSmall * 2
@@ -76,7 +94,7 @@ Rectangle {
     if (!windowsOn) return 0
     let h = 0
     for (let i = 0; i < shown; i++) {
-      const n = iconCount(groupOffset + i + 1)
+      const n = iconCount(workspaceIds[i])
       if (n > 0) h += n * iconLen + Tk.padding.extraSmall
     }
     return h
@@ -170,12 +188,13 @@ Rectangle {
 
       Repeater {
         id: rep
-        model: root.shown
+        model: root.workspaceIds
 
         Item {
           id: ws
           required property int index
-          readonly property int wsId: root.groupOffset + index + 1
+          required property var modelData
+          readonly property int wsId: Number(modelData)
           readonly property var obj: root.wsObject(wsId)
           readonly property var toplevels: obj && obj.toplevels ? obj.toplevels.values : []
           readonly property bool occupied: toplevels.length > 0
@@ -292,7 +311,8 @@ Rectangle {
       list: list
       target: {
         root.listGen  // re-run once the delegates exist
-        return rep.count ? rep.itemAt(Math.max(0, Math.min(root.shown - 1, root.activeId - 1 - root.groupOffset))) : null
+        const index = root.workspaceIds.indexOf(root.activeId)
+        return rep.count && index >= 0 ? rep.itemAt(index) : null
       }
     }
 
