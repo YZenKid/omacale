@@ -40,8 +40,9 @@ Item {
       spacing: Tk.spacing.medium
 
       RowLayout {
+        id: resourceRow
         spacing: Tk.spacing.medium
-        visible: root.cfg.showCpu || root.gpuShown
+        visible: root.cfg.showCpu || root.gpuShown || root.cfg.showMemory
         HeroCard {
           visible: root.cfg.showCpu
           Layout.fillWidth: true
@@ -58,14 +59,18 @@ Item {
           usage: Sys.gpu; temperature: Sys.gpuTemp
           accent: Colours.m3secondary
         }
+        MemoryCard {
+          visible: root.cfg.showMemory
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+        }
       }
 
       RowLayout {
         spacing: Tk.spacing.medium
-        visible: root.cfg.showStorage || root.cfg.showNetwork || root.cfg.showMemory
+        visible: root.cfg.showStorage || root.cfg.showNetwork
         StorageCard { visible: root.cfg.showStorage; Layout.fillWidth: true; Layout.fillHeight: true }
         NetworkCard { visible: root.cfg.showNetwork; Layout.fillWidth: true; Layout.fillHeight: true }
-        MemoryCard { visible: root.cfg.showMemory; Layout.fillWidth: true; Layout.fillHeight: true }
       }
     }
 
