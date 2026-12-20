@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
+import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -943,8 +944,87 @@ Item {
       function profileName(p) {
         return p === PowerProfile.PowerSaver ? "Power saver" : p === PowerProfile.Performance ? "Performance" : "Balanced"
       }
+      property var topApps: []
+      property Process topAppsProcess: Process {
+        command: ["python3", Qt.resolvedUrl("../../scripts/battery-top.py").toString().replace("file://", "")]
+        stdout: StdioCollector {
+          waitForEnd: true
+          onStreamFinished: {
+            try {
+              const result = JSON.parse(text)
+              bat.topApps = Array.isArray(result) ? result : []
+            } catch (e) {
+              bat.topApps = []
+            }
+          }
+        }
+      }
+      property Timer topAppsTimer: Timer {
+        interval: 10000
+        repeat: true
+        running: root.open && root.name === "battery"
+        triggeredOnStart: true
+        onTriggered: if (!bat.topAppsProcess.running) bat.topAppsProcess.running = true
+      }
       width: Tk.sizes.batteryWidth
       spacing: Tk.spacing.small
+
+      Rectangle {
+        Layout.fillWidth: true
+        visible: bat.dev && bat.dev.isLaptopBattery && bat.topApps.length > 0
+        implicitHeight: topAppsColumn.implicitHeight + Tk.padding.medium * 2
+        radius: Tk.rounding.large
+        color: Colours.m3surfaceContainer
+
+        ColumnLayout {
+          id: topAppsColumn
+          anchors.fill: parent
+          anchors.margins: Tk.padding.medium
+          spacing: Tk.spacing.extraSmall
+
+          RowLayout {
+            Layout.fillWidth: true
+            MIcon { text: "battery_alert"; size: Tk.iconSize.small; color: Colours.m3tertiary }
+            MText {
+              Layout.fillWidth: true
+              text: "Top battery apps"
+              font.pointSize: Tk.body.medium
+              weight: Font.Medium
+              elide: Text.ElideRight
+            }
+            MText {
+              text: "CPU"
+              color: Colours.m3outline
+              font.pointSize: Tk.label.small
+            }
+          }
+          Repeater {
+            model: bat.topApps
+            RowLayout {
+              required property int index
+              required property var modelData
+              Layout.fillWidth: true
+              spacing: Tk.spacing.small
+              MText {
+                Layout.preferredWidth: Tk.px(20)
+                text: index + 1
+                color: Colours.m3outline
+                horizontalAlignment: Text.AlignRight
+              }
+              MText {
+                Layout.fillWidth: true
+                text: modelData.name
+                elide: Text.ElideRight
+              }
+              MText {
+                text: modelData.cpu.toFixed(1) + "%"
+                color: Colours.m3tertiary
+                horizontalAlignment: Text.AlignRight
+              }
+            }
+          }
+        }
+      }
 
       Loader {
         Layout.fillWidth: true
