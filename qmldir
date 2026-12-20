@@ -1,4 +1,6 @@
 AboutCard 1.0 modules/settings/cards/AboutCard.qml
+AgentsUsage 1.0 modules/dashboard/AgentsUsage.qml
+AgentsTab 1.0 modules/dashboard/AgentsTab.qml
 ActiveIndicator 1.0 modules/bar/workspaces/ActiveIndicator.qml
 Anim 1.0 components/Anim.qml
 Bar 1.0 Bar.qml

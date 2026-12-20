@@ -232,6 +232,7 @@ QtObject {
           property bool media: true
           property bool performance: true
           property bool weather: true
+          property bool agents: true
         }
         property JsonObject performance: JsonObject {
           property bool showCpu: true
