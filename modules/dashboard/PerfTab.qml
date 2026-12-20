@@ -47,7 +47,7 @@ Item {
           visible: root.cfg.showCpu
           Layout.fillWidth: true
           Layout.fillHeight: true
-          Layout.preferredWidth: Tk.px(300)
+          Layout.preferredWidth: Tk.px(700)
           icon: "memory"; label: "CPU"
           subLabel: Sys.cpuName
           usage: Sys.cpu; temperature: Sys.cpuTemp
