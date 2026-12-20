@@ -541,6 +541,8 @@ var subpages = {
       { type: "section", text: "Profile card" },
       { type: "custom", comp: "dashboardProfile" },
       { type: "text", key: "dashboard.windowManagerLabel", label: "Window manager label", subtext: "Text shown in the profile card", placeholder: "Hyprland..." },
+      { type: "section", text: "Google Calendar" },
+      { type: "custom", comp: "googleCalendar" },
       { type: "section", text: "Media" },
       { type: "toggle", key: "dashboard.lyrics", label: "Lyrics", subtext: "Synced lyrics from lrclib.net" },
       { type: "toggle", key: "dashboard.visualiser", label: "Visualiser", subtext: "Audio bars around the cover art (needs cava)" },

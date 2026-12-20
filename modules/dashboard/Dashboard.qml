@@ -15,6 +15,7 @@ Item {
   // The profile picture was clicked: close and pick a new ~/.face
   // (Caelestia's facePicker lives outside the dashboard, as ours does).
   signal faceRequested()
+  signal settingsRequested()
   property int tab: 0
   readonly property var cfg: Config.o.dashboard
   readonly property var allTabs: [
@@ -415,10 +416,23 @@ Item {
   component Calendar: ColumnLayout {
     id: calRoot
     property date shown: new Date(clock.date.getFullYear(), clock.date.getMonth(), 1)
+    property date selected: new Date(clock.date.getFullYear(), clock.date.getMonth(), clock.date.getDate())
     readonly property int month: shown.getMonth()
     readonly property int year: shown.getFullYear()
     readonly property bool isCurrent: month === clock.date.getMonth() && year === clock.date.getFullYear()
     spacing: Tk.spacing.extraSmall
+    function dateKey(date) {
+      return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0")
+    }
+    function eventsOn(date) {
+      const key = dateKey(date)
+      return CalendarSync.events.filter(event => String(event.start || "").slice(0, 10) === key)
+    }
+    function requestMonth() {
+      const start = new Date(year, month, 1).toISOString()
+      const end = new Date(year, month + 1, 1).toISOString()
+      CalendarSync.request(start, end)
+    }
     // Caelestia dash/Calendar.qml: the month slides out one way and the new
     // one slides in from the other.
     property date target: shown
@@ -426,7 +440,13 @@ Item {
     property real animTranslate
     property real animOpacity: 1
     function step(n) { shown = new Date(target.getFullYear(), target.getMonth() + n, 1) }
-    onShownChanged: target = shown
+    onShownChanged: {
+      target = shown
+      selected = shown.getFullYear() === clock.date.getFullYear() && shown.getMonth() === clock.date.getMonth()
+        ? new Date(clock.date.getFullYear(), clock.date.getMonth(), clock.date.getDate())
+        : new Date(shown.getFullYear(), shown.getMonth(), 1)
+      if (CalendarSync.status === "connected") requestMonth()
+    }
     Anim { id: trOutAnim; running: false; target: calRoot; property: "animTranslate"; to: Tk.padding.extraLarge * calRoot.animDirection; type: "fastSpatial" }
     Behavior on shown {
       SequentialAnimation {
@@ -442,7 +462,20 @@ Item {
         }
       }
     }
-    Connections { target: root; function onActiveChanged() { if (root.active) calRoot.shown = new Date(clock.date.getFullYear(), clock.date.getMonth(), 1) } }
+    Connections {
+      target: root
+      function onActiveChanged() {
+        if (!root.active) return
+        calRoot.shown = new Date(clock.date.getFullYear(), clock.date.getMonth(), 1)
+        if (CalendarSync.status === "connected") calRoot.requestMonth()
+      }
+    }
+    Connections {
+      target: CalendarSync
+      function onStatusChanged() {
+        if (CalendarSync.status === "connected") calRoot.requestMonth()
+      }
+    }
 
     RowLayout {
       Layout.fillWidth: true
@@ -472,6 +505,20 @@ Item {
           font.capitalization: Font.Capitalize
           weight: Font.Medium
         }
+      }
+      IconTextButton {
+        type: "tonal"
+        icon: CalendarSync.status === "connected" ? "sync" : "person_add"
+        text: CalendarSync.status === "connected" ? "Sync" : "Add account"
+        fontSize: Tk.body.small
+        horizontalPadding: Tk.padding.small
+        verticalPadding: Tk.padding.extraSmall
+        disabled: CalendarSync.status === "connected" && CalendarSync.busy
+        onClicked: {
+          if (CalendarSync.status === "connected") calRoot.requestMonth()
+          else root.settingsRequested()
+        }
+        Accessible.name: CalendarSync.status === "connected" ? "Sync Google Calendar" : "Add Google Calendar account"
       }
       IconButton { type: "text"; icon: "chevron_right"; iconSize: Tk.iconSize.small; iconWeight: Font.Bold; padding: Tk.padding.small; onClicked: calRoot.step(1) }
     }
@@ -519,8 +566,10 @@ Item {
           readonly property bool today: inMonth && calRoot.isCurrent && day === clock.date.getDate()
           readonly property int weekday: (daysRow.first + index) % 7
           readonly property bool weekend: weekday === 0 || weekday === 6
+          readonly property date cellDate: new Date(calRoot.year, calRoot.month, day)
+          readonly property var dayEvents: calRoot.eventsOn(cellDate)
           width: grid.cellW
-          height: dayText.implicitHeight + Tk.padding.small
+          height: dayText.implicitHeight + Tk.padding.small + (dayEvents.length ? Tk.px(4) : 0)
           MShape {
             visible: parent.today
             anchors.centerIn: parent
@@ -532,10 +581,69 @@ Item {
           }
           MText {
             id: dayText
-            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
             text: parent.shownDay
-            color: parent.today ? Colours.m3onPrimary : parent.weekend ? Colours.m3tertiary : Colours.m3onSurfaceVariant
+            color: parent.today ? Colours.m3onPrimary : parent.cellDate.toDateString() === calRoot.selected.toDateString() ? Colours.m3primary : parent.weekend ? Colours.m3tertiary : Colours.m3onSurfaceVariant
             opacity: parent.inMonth ? 1 : 0.4
+          }
+          Rectangle {
+            visible: parent.dayEvents.length > 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            width: Math.min(parent.dayEvents.length, 3) * Tk.px(3) + Math.max(0, Math.min(parent.dayEvents.length, 3) - 1) * Tk.px(2)
+            height: Tk.px(3)
+            radius: height / 2
+            color: Colours.m3tertiary
+          }
+          StateLayer {
+            onClicked: calRoot.selected = parent.cellDate
+          }
+        }
+      }
+    }
+    ColumnLayout {
+      Layout.fillWidth: true
+      Layout.topMargin: Tk.spacing.extraSmall
+      spacing: Tk.spacing.extraSmall
+      MText {
+        Layout.fillWidth: true
+        text: Qt.formatDate(calRoot.selected, "dddd, MMMM d")
+        color: Colours.m3primary
+        weight: Font.DemiBold
+      }
+      MText {
+        Layout.fillWidth: true
+        visible: CalendarSync.status !== "connected" && CalendarSync.events.length === 0
+        text: "Connect Google Calendar in Settings to see your events."
+        color: Colours.m3outline
+        wrapMode: Text.WordWrap
+      }
+      MText {
+        Layout.fillWidth: true
+        visible: CalendarSync.error !== ""
+        text: CalendarSync.error
+        color: Colours.m3error
+        wrapMode: Text.WordWrap
+      }
+      MText {
+        Layout.fillWidth: true
+        visible: CalendarSync.status === "connected" && calRoot.eventsOn(calRoot.selected).length === 0
+        text: "No events"
+        color: Colours.m3onSurfaceVariant
+      }
+      Repeater {
+        model: calRoot.eventsOn(calRoot.selected)
+        RowLayout {
+          required property var modelData
+          Layout.fillWidth: true
+          spacing: Tk.spacing.small
+          Rectangle { width: Tk.px(3); height: Tk.px(24); radius: width / 2; color: Colours.m3tertiary }
+          MText {
+            Layout.fillWidth: true
+            text: modelData.allDay ? modelData.summary
+              : Qt.formatTime(new Date(modelData.start), "h:mm AP") + "  " + modelData.summary
+            elide: Text.ElideRight
           }
         }
       }

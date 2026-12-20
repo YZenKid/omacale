@@ -1652,6 +1652,12 @@ Scope {
           tab: scope.dashTab
           onTabChanged: scope.dashTab = tab
           onFaceRequested: { scope.dashboard = false; facePicker.open() }
+          onSettingsRequested: {
+            scope.dashboard = false
+            scope.nexusPage = "dashboard"
+            scope.nexusStack = []
+            scope.settings = true
+          }
         }
       }
 

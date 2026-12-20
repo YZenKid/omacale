@@ -228,6 +228,8 @@ QtObject {
         property bool clockSeconds: false
         property string profileImage: ""
         property string windowManagerLabel: "Hyprland..."
+        property string googleCalendarClientId: ""
+        property string googleCalendarClientSecret: ""
         property bool mediaGif: true
         property bool lyrics: true
         property bool visualiser: true
