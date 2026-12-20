@@ -101,6 +101,8 @@ Item {
 
   function navStops() {
     const s = slot
-    return s && s.shown && s.activeItem ? [{ item: s, kind: "plugin", act: () => bar.openPlugin(s) }] : []
+    return s && s.shown && s.activeItem
+      ? [{ item: s, kind: "plugin", act: () => s.settingsProxy ? s.openSettings() : bar.openPlugin(s) }]
+      : []
   }
 }

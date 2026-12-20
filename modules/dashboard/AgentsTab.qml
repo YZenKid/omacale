@@ -95,8 +95,8 @@ Item {
     Quickshell.execDetached(["omarchy-shell", "omarchy.agents", "open"])
   }
 
-  function openSettings() {
-    Quickshell.execDetached(["omarchy-shell", "omacale", "settings"])
+  function editInstructions() {
+    Quickshell.execDetached(["omarchy-agent-instructions", "--edit"])
   }
 
   function startPrompt(kind) {
@@ -160,9 +160,9 @@ Item {
 
         IconButton {
           type: "tonal"
-          icon: "settings"
-          Accessible.name: "Open Omacale settings"
-          onClicked: root.openSettings()
+          icon: "description"
+          Accessible.name: "Edit agent instructions"
+          onClicked: root.editInstructions()
         }
         IconButton {
           type: "tonal"

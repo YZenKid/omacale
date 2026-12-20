@@ -40,6 +40,7 @@ Item {
   property real cellLen: Tk.body.small * 2
 
   readonly property string moduleName: host.entryId(entry)
+  readonly property bool settingsProxy: moduleName === "omarchy.agents"
   readonly property var moduleSettings: host.entrySettings(entry)
 
   // Re-evaluate when the registry mutates. Touch revision for reactivity.
@@ -285,6 +286,10 @@ Item {
   onNaturalHeightChanged: settleLater()
 
   function triggerCompactAction(button) {
+    if (root.settingsProxy && button === Qt.LeftButton) {
+      root.openSettings()
+      return
+    }
     if (primaryButton && primaryButton.visible !== false) {
       primaryButton.triggerPress(button)
       return
@@ -301,6 +306,10 @@ Item {
       if (typeof activeItem.toggle === "function") activeItem.toggle()
       else if (typeof activeItem.open === "function") activeItem.open()
     }
+  }
+
+  function openSettings() {
+    Quickshell.execDetached(["omarchy-shell", "omacale", "settings"])
   }
 
   // Host panel popup placement correction for screen-sized window:
@@ -507,7 +516,7 @@ Item {
     height: root.stageHeight
     scale: root.iconScale
     rotation: root.shape === "rotated" ? 90 : 0
-    opacity: root.compactProxy ? 0 : 1
+    opacity: root.compactProxy || root.settingsProxy ? 0 : 1
 
     // No Loader: the widget is created with bar, moduleName and settings as
     // initial properties, so they are already set when its own
@@ -637,6 +646,28 @@ Item {
       onEntered: root.host.showTooltip(compactButton, root.placeholder ? root.displayName + " · idle" : root.displayName)
       onExited: root.host.hideTooltip(compactButton)
       onClicked: function(mouse) { root.triggerCompactAction(mouse.button) }
+    }
+  }
+
+  Item {
+    id: settingsButton
+    anchors.fill: parent
+    visible: root.settingsProxy
+    z: 11
+
+    MIcon {
+      anchors.centerIn: parent
+      text: "settings"
+      color: Colours.m3secondary
+    }
+    MouseArea {
+      anchors.fill: parent
+      hoverEnabled: true
+      acceptedButtons: Qt.LeftButton
+      cursorShape: Qt.PointingHandCursor
+      onEntered: root.host.showTooltip(settingsButton, "Omacale settings")
+      onExited: root.host.hideTooltip(settingsButton)
+      onClicked: root.openSettings()
     }
   }
 
