@@ -46,6 +46,8 @@ Item {
         HeroCard {
           visible: root.cfg.showCpu
           Layout.fillWidth: true
+          Layout.fillHeight: true
+          Layout.preferredWidth: Tk.px(300)
           icon: "memory"; label: "CPU"
           subLabel: Sys.cpuName
           usage: Sys.cpu; temperature: Sys.cpuTemp
@@ -54,6 +56,8 @@ Item {
         HeroCard {
           visible: root.gpuShown
           Layout.fillWidth: true
+          Layout.fillHeight: true
+          Layout.preferredWidth: Tk.px(300)
           icon: "desktop_windows"; label: "GPU"
           subLabel: Sys.gpuName + (Sys.gpuSleeping ? " · sleeping" : "")
           usage: Sys.gpu; temperature: Sys.gpuTemp
@@ -63,6 +67,7 @@ Item {
           visible: root.cfg.showMemory
           Layout.fillWidth: true
           Layout.fillHeight: true
+          Layout.preferredWidth: Tk.px(300)
         }
       }
 
@@ -258,7 +263,7 @@ Item {
   component MemoryCard: GlassCard {
     readonly property color accent: Colours.m3tertiary
     fill: Colours.m3surfaceContainer
-    radius: Tk.rounding.medium
+    radius: Tk.rounding.extraLarge
     implicitWidth: ml.implicitWidth + Tk.padding.extraLargeIncreased * 2
     implicitHeight: ml.implicitHeight + Tk.padding.large * 2
     ColumnLayout {
