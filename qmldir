@@ -97,6 +97,7 @@ NavCursor 1.0 components/NavCursor.qml
 StylePreview 1.0 modules/settings/cards/StylePreview.qml
 singleton Sys 1.0 services/Sys.qml
 singleton CalendarSync 1.0 services/CalendarSync.qml
+singleton PowerProfileAuto 1.0 services/PowerProfileAuto.qml
 singleton IconFiles 1.0 services/IconFiles.qml
 singleton Tk 1.0 core/Tk.qml
 Toggle 1.0 components/controls/Toggle.qml

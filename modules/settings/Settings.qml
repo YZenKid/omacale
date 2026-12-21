@@ -297,6 +297,7 @@ Item {
     y: Tk.padding.extraLarge
     width: root.width - x - Tk.padding.extraLarge
     height: root.height - Tk.padding.extraLarge * 2
+    clip: true
 
     property string shownId: ""
     property var shownView: null

@@ -251,6 +251,11 @@ var pages = [
     rows: [ { type: "custom", comp: "audio" } ]
   },
   {
+    id: "power", label: "Power", icon: "battery_saver", category: "system",
+    description: "Automatic power profiles",
+    rows: [ { type: "custom", comp: "powerProfiles" } ]
+  },
+  {
     id: "panels", label: "Panels", icon: "dock_to_bottom", category: "shell",
     description: "Dashboard, taskbar, launcher, sidebar",
     rows: [

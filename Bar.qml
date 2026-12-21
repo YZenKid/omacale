@@ -64,6 +64,7 @@ Item {
   // Polled by Sys, which the lock screen shares.
   readonly property bool capsLock: Sys.capsLock
   readonly property bool numLock: Sys.numLock
+  readonly property bool powerAutomationRunning: PowerProfileAuto.running
 
   readonly property string version: manifest && manifest.version ? manifest.version : "0.59.4"
 

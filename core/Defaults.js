@@ -49,6 +49,7 @@ var values = {
     tabs: { dashboard: true, media: true, performance: true, weather: true, agents: true },
     performance: { showCpu: true, showGpu: true, showMemory: true, showStorage: true, showNetwork: true, showBattery: true }
   },
+  power: { autoProfile: { enabled: false, batteryStrategy: "low-override", batterySaverBelow: 30, batteryPerformanceAbove: 80, batteryLowProfile: "power-saver", batteryMiddleProfile: "balanced", batteryHighProfile: "performance", onCharger: "balanced" } },
   launcher: { enabled: true, maxShown: 7, maxWallpapers: 9, actionPrefix: ">", menuPrefix: ":", vimKeybinds: false, dangerousActions: true, dragThreshold: 50, wallpaperPicker: "omacale", themePicker: "omacale", favouriteApps: [], hiddenApps: [] },
   session: {
     enabled: true, gif: true, vimKeybinds: false, dragThreshold: 30, sleepAction: "hibernate",

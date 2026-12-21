@@ -30,7 +30,7 @@ ColumnLayout {
     wallpapers: "pages/WallpaperGrid.qml", apps: "pages/AppsPage.qml", allApps: "pages/AllApps.qml", appInfo: "pages/AppInfo.qml",
     plugins: "pages/PluginsPage.qml", pluginInfo: "pages/PluginInfo.qml",
     taskbarApps: "pages/TaskbarAppsPage.qml", taskbarAppPicker: "pages/TaskbarAppPicker.qml",
-    dashboardProfile: "pages/DashboardProfile.qml", googleCalendar: "pages/GoogleCalendar.qml",
+    dashboardProfile: "pages/DashboardProfile.qml", googleCalendar: "pages/GoogleCalendar.qml", powerProfiles: "pages/PowerProfiles.qml",
     trayIcons: "pages/TrayIcons.qml", barLayout: "pages/LayoutPage.qml",
     sessionPicture: "cards/SessionPicture.qml", sessionButtons: "cards/SessionButtons.qml",
     screens: "pages/ScreensCard.qml", screenSelect: "rows/ScreenSelect.qml",

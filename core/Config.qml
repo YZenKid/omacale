@@ -249,6 +249,18 @@ QtObject {
           property bool showBattery: true
         }
       }
+      property JsonObject power: JsonObject {
+        property JsonObject autoProfile: JsonObject {
+          property bool enabled: false
+          property string batteryStrategy: "low-override"
+          property int batterySaverBelow: 30
+          property int batteryPerformanceAbove: 80
+          property string batteryLowProfile: "power-saver"
+          property string batteryMiddleProfile: "balanced"
+          property string batteryHighProfile: "performance"
+          property string onCharger: "balanced"
+        }
+      }
       property JsonObject launcher: JsonObject {
         property bool enabled: true
         property int maxShown: 7
